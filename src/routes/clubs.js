@@ -1,0 +1,22 @@
+const express = require('express');
+const router = express.Router();
+const { authenticate, requireRole } = require('../middleware/auth');
+const {
+  createClub,
+  listClubs,
+  getClub,
+  renewClub,
+  addToRoster,
+  removeFromRoster,
+} = require('../controllers/clubController');
+
+const managerRoles = ['super_admin', 'front_desk'];
+
+router.post('/clubs', authenticate, requireRole(...managerRoles), createClub);
+router.get('/clubs', authenticate, listClubs);
+router.get('/clubs/:id', authenticate, getClub);
+router.patch('/clubs/:id/renew', authenticate, requireRole(...managerRoles), renewClub);
+router.post('/clubs/:id/roster', authenticate, requireRole(...managerRoles), addToRoster);
+router.delete('/clubs/:id/roster/:rosterId', authenticate, requireRole(...managerRoles), removeFromRoster);
+
+module.exports = router;
