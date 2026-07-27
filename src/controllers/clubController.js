@@ -9,7 +9,7 @@ async function createClub(req, res) {
   try {
     const result = await pool.query(
       `INSERT INTO clubs (name, primary_contact_user_id, category, expires_at)
-       VALUES ($1, $2, COALESCE($3, 'recreational'), $4)
+       VALUES ($1, $2, COALESCE($3::membership_category, 'recreational'), $4)
        RETURNING *`,
       [name, primary_contact_user_id, category || null, expires_at || null]
     );

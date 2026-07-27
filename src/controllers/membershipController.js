@@ -14,7 +14,7 @@ async function createMember(req, res) {
   try {
     const result = await pool.query(
       `INSERT INTO members (user_id, tier_id, category, expires_at)
-       VALUES ($1, $2, COALESCE($3, 'recreational'), $4)
+       VALUES ($1, $2, COALESCE($3::membership_category, 'recreational'), $4)
        RETURNING *`,
       [user_id, tier_id || null, category || null, expires_at || null]
     );

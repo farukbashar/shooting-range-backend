@@ -11,7 +11,7 @@ async function createIncident(req, res) {
   try {
     const result = await pool.query(
       `INSERT INTO incidents (reported_by, severity, description, involved_user_ids, lane_id, occurred_at)
-       VALUES ($1, COALESCE($2, 'minor'), $3, COALESCE($4, '{}'), $5, COALESCE($6, now()))
+       VALUES ($1, COALESCE($2::incident_severity, 'minor'), $3, COALESCE($4::uuid[], '{}'), $5, COALESCE($6, now()))
        RETURNING *`,
       [reported_by, severity, description, involved_user_ids || null, lane_id || null, occurred_at || null]
     );
