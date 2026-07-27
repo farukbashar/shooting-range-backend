@@ -125,4 +125,23 @@ async function removeFromRoster(req, res) {
   }
 }
 
-module.exports = { createClub, listClubs, getClub, renewClub, addToRoster, removeFromRoster };
+// GET /api/clubs/mine — clubs the currently authenticated user is on the roster of
+async function getMyClubs(req, res) {
+  try {
+    const result = await pool.query(
+      `SELECT c.*, u.full_name AS contact_name
+       FROM club_rosters r
+       JOIN clubs c ON c.id = r.club_id
+       JOIN users u ON u.id = c.primary_contact_user_id
+       WHERE r.user_id = $1
+       ORDER BY r.added_at DESC`,
+      [req.user.id]
+    );
+    return res.json({ clubs: result.rows });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Failed to fetch your clubs' });
+  }
+}
+
+module.exports = { createClub, listClubs, getClub, renewClub, addToRoster, removeFromRoster, getMyClubs };

@@ -75,11 +75,18 @@ async function renewMember(req, res) {
   }
 }
 
-// POST /api/waivers — record a signed waiver and attach it to the user's member record
+const STAFF_ROLES = ['super_admin', 'front_desk'];
+
+// POST /api/waivers — record a signed waiver and attach it to the caller's member
+// record. Staff can sign on behalf of anyone (walk-in flow); everyone else can
+// only sign their own waiver, regardless of what user_id is passed in.
 async function signWaiver(req, res) {
-  const { user_id, version, document_url, signature_data } = req.body;
-  if (!user_id || !version) {
-    return res.status(400).json({ error: 'user_id and version are required' });
+  const { version, document_url, signature_data } = req.body;
+  const isStaff = STAFF_ROLES.includes(req.user.role);
+  const user_id = isStaff && req.body.user_id ? req.body.user_id : req.user.id;
+
+  if (!version) {
+    return res.status(400).json({ error: 'version is required' });
   }
 
   const client = await pool.connect();
@@ -114,10 +121,13 @@ async function signWaiver(req, res) {
 async function getMyMembership(req, res) {
   try {
     const result = await pool.query(
-      `SELECT m.*, u.full_name, u.email, u.phone, t.name AS tier_name
+      `SELECT m.*, u.full_name, u.email, u.phone, t.name AS tier_name,
+              coach.id AS coach_id, coach.full_name AS coach_name
        FROM members m
        JOIN users u ON u.id = m.user_id
        LEFT JOIN membership_tiers t ON t.id = m.tier_id
+       LEFT JOIN coach_assignments ca ON ca.member_id = m.id
+       LEFT JOIN users coach ON coach.id = ca.coach_id
        WHERE m.user_id = $1`,
       [req.user.id]
     );

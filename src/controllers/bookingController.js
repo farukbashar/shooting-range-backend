@@ -1,4 +1,5 @@
 const pool = require('../db/pool');
+const { sendPushToUser } = require('../utils/pushNotifications');
 
 // GET /api/lanes/:laneId/availability?date=YYYY-MM-DD
 async function getLaneAvailability(req, res) {
@@ -68,7 +69,18 @@ async function createBooking(req, res) {
       [lane_id, user_id, start_time, end_time]
     );
 
+    const laneResult = await client.query(`SELECT name FROM lanes WHERE id = $1`, [lane_id]);
+
     await client.query('COMMIT');
+
+    const laneName = laneResult.rows[0]?.name || 'your lane';
+    const startLabel = new Date(start_time).toLocaleString([], { hour: 'numeric', minute: '2-digit' });
+    sendPushToUser(user_id, {
+      title: 'Booking confirmed',
+      body: `${laneName} at ${startLabel} is booked.`,
+      data: { bookingId: insertResult.rows[0].id },
+    });
+
     return res.status(201).json({ booking: insertResult.rows[0] });
   } catch (err) {
     await client.query('ROLLBACK');
@@ -100,6 +112,13 @@ async function cancelBooking(req, res) {
       `UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *`,
       [id]
     );
+
+    sendPushToUser(result.rows[0].user_id, {
+      title: 'Booking cancelled',
+      body: 'One of your lane bookings was cancelled.',
+      data: { bookingId: id },
+    });
+
     return res.json({ booking: result.rows[0] });
   } catch (err) {
     console.error(err);
