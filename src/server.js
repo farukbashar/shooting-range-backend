@@ -15,6 +15,7 @@ const laneRoutes = require('./routes/lanes');
 const dashboardRoutes = require('./routes/dashboard');
 const clubRoutes = require('./routes/clubs');
 const coachRoutes = require('./routes/coaches');
+const userRoutes = require('./routes/users');
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use('/api', laneRoutes);
 app.use('/api', dashboardRoutes);
 app.use('/api', clubRoutes);
 app.use('/api', coachRoutes);
+app.use('/api', userRoutes);
 app.use('/api', bookingRoutes);
 app.use('/api', membershipRoutes);
 app.use('/api', firearmRoutes);

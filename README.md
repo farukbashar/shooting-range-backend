@@ -58,6 +58,7 @@ Payment processing is intentionally not wired in yet (Phase 3).
 | POST | /api/clubs/:id/roster | Bearer token (super_admin, front_desk) | Add a person to a club's roster |
 | DELETE | /api/clubs/:id/roster/:rosterId | Bearer token (super_admin, front_desk) | Remove a person from a club's roster |
 | GET | /api/coaches | Bearer token | List users with the coach role |
+| GET | /api/users/search?q= | Bearer token (super_admin, front_desk) | Search accounts by name or email (min 2 chars, max 10 results) |
 | GET | /api/coach-assignments | Bearer token | List all current coach-member assignments |
 | POST | /api/coach-assignments | Bearer token (super_admin, front_desk) | Assign (or reassign) a coach to a member |
 | DELETE | /api/coach-assignments/:memberId | Bearer token (super_admin, front_desk) | Remove a member's coach assignment |
